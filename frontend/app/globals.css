@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  @apply min-h-screen bg-white font-sans antialiased text-black;
+}
+
+.glass-panel {
+  @apply rounded-[2rem] border border-brand/15 bg-white/95 shadow-[0_24px_80px_-24px_rgba(0,7,45,0.12)] backdrop-blur-md;
+}
+
+.glass {
+  @apply rounded-xl border border-brand/10 bg-white/90 shadow-sm backdrop-blur-sm;
+}

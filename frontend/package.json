@@ -1,0 +1,38 @@
+{
+  "name": "ledoc-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "cross-env NEXT_DISABLE_MEM_OVERRIDE=1 NODE_OPTIONS=--max-old-space-size=1536 next dev --disable-source-maps",
+    "dev:heap2048": "cross-env NEXT_DISABLE_MEM_OVERRIDE=1 NODE_OPTIONS=--max-old-space-size=2048 next dev --disable-source-maps",
+    "dev:heap1024": "cross-env NEXT_DISABLE_MEM_OVERRIDE=1 NODE_OPTIONS=--max-old-space-size=1024 next dev --disable-source-maps",
+    "dev:webpack": "cross-env NEXT_DISABLE_MEM_OVERRIDE=1 NODE_OPTIONS=--max-old-space-size=1536 next dev --webpack --disable-source-maps",
+    "dev:stock": "next dev",
+    "dev:profile": "cross-env \"NODE_OPTIONS=--max-old-space-size=1536 --heap-prof --heap-prof-dir=.next/heap-prof\" NEXT_DISABLE_MEM_OVERRIDE=1 next dev --disable-source-maps",
+    "dev:inspect": "cross-env NEXT_DISABLE_MEM_OVERRIDE=1 NODE_OPTIONS=--max-old-space-size=1536 next dev --disable-source-maps --inspect",
+    "probe:heap": "node scripts/probe-next-heap-limits.mjs",
+    "verify:next-memory": "node scripts/verify-next-dev-memory.mjs",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@clerk/nextjs": "^6.0.0",
+    "next": "16.2.4",
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.10",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "autoprefixer": "^10.4.20",
+    "cross-env": "^7.0.3",
+    "eslint": "^9.0.0",
+    "eslint-config-next": "16.2.4",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.16",
+    "typescript": "^5.7.2"
+  }
+}

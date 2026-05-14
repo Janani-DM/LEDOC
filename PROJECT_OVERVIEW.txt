@@ -1,0 +1,256 @@
+LE'DOC PROJECT - COMPLETE TECHNICAL OVERVIEW
+===========================================
+
+WHAT IS LE'DOC
+--------------
+Le'Doc is an AI-powered legal document analysis platform that transforms complex legal documents 
+(PDFs, DOCX) into executive summaries with risk analysis, clause explanations, and document-grounded Q&A.
+
+Users upload documents → Get structured reports with risk scores, key insights, and can ask questions 
+grounded in their uploaded content.
+
+PROJECT STRUCTURE
+-----------------
+ledoc/
+├── frontend/          # Next.js 16 + React 19 + Tailwind + Clerk auth
+├── backend/           # FastAPI + Python with AI/ML services  
+├── supabase/          # Database schema (PostgreSQL)
+└── README.md          # Basic setup instructions
+
+TECHNOLOGY STACK
+---------------
+
+FRONTEND (Next.js App):
+- Framework: Next.js 16 (App Router)
+- UI: React 19, Tailwind CSS 3.4
+- Auth: Clerk (sign-in/up, JWT tokens)
+- Fonts: Playfair Display + Inter
+- Deployment: Vercel-ready
+
+BACKEND (Python API):
+- Framework: FastAPI
+- Auth: Clerk JWT verification
+- AI/ML: Groq, Google AI Studio, Sentence Transformers
+- Document Processing: PyMuPDF, pdfplumber, python-docx, pytesseract (OCR)
+- Vector Storage: Qdrant (production) or ChromaDB (local fallback)
+- Database: Supabase PostgreSQL + Storage
+- Deployment: Render-ready (render.yaml included)
+
+DATABASE & STORAGE:
+- Primary: Supabase PostgreSQL (users, documents, reports, chat_sessions)
+- File Storage: Supabase Storage (private "documents" bucket)
+- Vector Search: Qdrant (semantic search) or ChromaDB (local dev)
+
+KEY FEATURES
+-----------
+
+1. DOCUMENT UPLOAD & ANALYSIS
+   - Upload PDF/DOCX files
+   - Text extraction with OCR fallback for scanned docs
+   - Automatic document type detection
+   - Risk scoring and analysis
+
+2. AI-POWERED INSIGHTS
+   - Risk assessment with numerical scores
+   - Clause-by-clause analysis
+   - Privilege/confidentiality detection
+   - Grounded suggestions and recommendations
+
+3. SEMANTIC SEARCH & Q&A
+   - Document chunks stored as embeddings
+   - Vector similarity search
+   - Context-aware question answering
+   - Chat sessions per document
+
+4. WORKSPACE FEATURES
+   - User dashboard with document library
+   - Document vault for storage management
+   - Report generation and viewing
+   - Account management (delete all user data)
+
+ENVIRONMENT SETUP
+----------------
+
+BACKEND (.env):
+GROQ_API_KEY=your_groq_key
+GOOGLE_AI_STUDIO_API_KEY=your_google_ai_key
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_SERVICE_KEY=your_service_key
+CLERK_ISSUER=https://your-app.clerk.accounts.dev
+CHROMA_PERSIST_DIR=./chroma_data
+QDRANT_URL=http://localhost:6333 (optional, for vector search)
+QDRANT_API_KEY= (optional)
+CORS_ORIGINS=http://localhost:3000,https://your-app.vercel.app
+
+FRONTEND (.env.local):
+NEXT_PUBLIC_API_URL=http://localhost:8000
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
+CLERK_SECRET_KEY=sk_test_...
+
+API ENDPOINTS
+------------
+
+GET  /health                    # API health check
+POST /upload                    # Upload document for analysis
+GET  /documents                 # List user's documents
+GET  /report/{report_id}        # Get analysis report
+POST /ask                       # Ask questions about documents
+DELETE /account/me              # Delete user account and data
+
+AUTHENTICATION FLOW
+------------------
+1. Frontend uses Clerk for user sign-in/up
+2. Clerk provides JWT tokens to authenticated users
+3. Frontend sends JWT in Authorization header to backend
+4. Backend verifies JWT against Clerk's JWKS endpoint
+5. User context extracted for data isolation
+
+DOCUMENT PROCESSING PIPELINE
+---------------------------
+1. File Upload → FastAPI receives PDF/DOCX
+2. Text Extraction → PyMuPDF/pdfplumber/python-docx
+3. OCR Fallback → pytesseract for scanned documents
+4. Text Chunking → Split into semantic chunks
+5. Embeddings → Sentence Transformers create vectors
+6. Vector Storage → Qdrant/ChromaDB stores embeddings
+7. AI Analysis → Groq/Google AI analyzes content
+8. Report Generation → Structured JSON report
+9. Database Storage → Supabase stores metadata + report
+
+VECTOR SEARCH SYSTEM
+-------------------
+- Documents split into chunks (paragraphs/sections)
+- Each chunk converted to 384-dim embeddings (all-MiniLM-L6-v2)
+- Stored in Qdrant (production) or ChromaDB (local dev)
+- Semantic similarity search for Q&A retrieval
+- Cosine similarity matching for relevant context
+
+AI MODEL INTEGRATION
+--------------------
+- Primary LLM: Groq (fast inference)
+- Backup LLM: Google AI Studio
+- Embeddings: Sentence Transformers (local)
+- Models: all-MiniLM-L6-v2, multi-qa-MiniLM-L6-cos-v1
+- Scoring: Hybrid semantic + keyword matching
+
+DATABASE SCHEMA (Supabase)
+--------------------------
+
+users:
+- id (UUID, primary key)
+- clerk_user_id (text, unique) 
+- email (text)
+- created_at (timestamp)
+
+documents:
+- id (UUID, primary key)
+- user_id (UUID, foreign key)
+- filename (text)
+- file_path (text, Supabase Storage path)
+- document_type (text)
+- status (text: pending/completed/failed)
+- created_at (timestamp)
+
+reports:
+- id (UUID, primary key) 
+- document_id (UUID, foreign key)
+- report_json (jsonb, full analysis)
+- risk_score (integer)
+- created_at (timestamp)
+
+chat_sessions:
+- id (UUID, primary key)
+- document_id (UUID, foreign key)
+- user_id (UUID, foreign key)
+- messages (jsonb array)
+- created_at (timestamp)
+
+DEVELOPMENT WORKFLOW
+-------------------
+
+LOCAL SETUP:
+1. Clone repository
+2. Setup Supabase project + run schema.sql
+3. Create Clerk app for authentication
+4. Configure environment variables
+5. Install dependencies (npm + pip)
+6. Start backend: uvicorn main:app --reload --host 0.0.0.0 --port 8000
+7. Start frontend: npm run dev
+8. Optional: Start Qdrant with Docker for vector search
+
+DEPLOYMENT:
+- Backend → Render (automatic from GitHub, uses render.yaml)
+- Frontend → Vercel (automatic from GitHub) 
+- Database → Supabase (managed PostgreSQL + Storage)
+- Vectors → Qdrant Cloud (optional, falls back to ChromaDB)
+
+KEY COMPONENTS
+-------------
+
+BACKEND SERVICES:
+- services/parser.py: Document text extraction
+- services/chunker.py: Text segmentation 
+- services/embedder.py: Vector generation
+- services/vector_store.py: Qdrant/ChromaDB interface
+- services/llm.py: LLM provider abstraction
+- services/rag.py: Retrieval-augmented generation
+- services/report_generator.py: Analysis report creation
+
+FRONTEND COMPONENTS:
+- components/SiteNavClerk.tsx: Authenticated navigation
+- components/SiteNavPlain.tsx: Unauthenticated navigation  
+- components/DocList.tsx: Document library display
+- components/UploadForm.tsx: File upload interface
+- components/ReportView.tsx: Analysis report display
+- components/RequiresClerk.tsx: Auth guard wrapper
+- lib/api.ts: Backend API client with JWT auth
+
+ROUTER MODULES:
+- routers/upload.py: File upload and processing
+- routers/report.py: Report retrieval 
+- routers/ask.py: Q&A chat functionality
+- routers/account.py: User account management
+
+SECURITY FEATURES
+----------------
+- JWT-based authentication via Clerk
+- Row Level Security (RLS) on all Supabase tables
+- Service role bypass for backend operations
+- CORS configuration for allowed origins
+- File type validation and size limits
+- User data isolation by clerk_user_id
+
+SCALABILITY CONSIDERATIONS
+-------------------------
+- Stateless FastAPI backend (horizontal scaling)
+- Qdrant vector database (dedicated scaling)
+- Supabase managed PostgreSQL (auto-scaling)
+- File storage in Supabase Storage (CDN-backed)
+- Frontend deployed to Vercel Edge Network
+
+MEMORY OPTIMIZATION (DEV)
+------------------------
+- Next.js dev server memory capped to 1536MB
+- Turbopack enabled for faster rebuilds
+- Source maps disabled in development
+- Cache limits configured in next.config.mjs
+- See frontend/DEV_MEMORY.md for details
+
+ERROR HANDLING
+-------------
+- Graceful fallbacks (ChromaDB when Qdrant unavailable)
+- LLM provider fallbacks (Groq → Google AI Studio)
+- OCR fallback for text extraction failures  
+- Build-time compatibility (works without Clerk keys for CI)
+- Comprehensive error logging and user feedback
+
+TESTING APPROACH
+---------------
+- Build verification without secrets (CI/CD safe)
+- Health check endpoints for monitoring
+- Memory profiling tools for dev optimization
+- Lint configuration with ESLint + TypeScript strict mode
+- Backend type hints with Pydantic validation
+
+This represents a production-ready AI document analysis platform with modern architecture,
+comprehensive security, and scalable deployment options.
